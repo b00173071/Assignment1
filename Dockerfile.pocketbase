@@ -1,0 +1,11 @@
+FROM alpine:3.21
+
+COPY pocketbase /usr/local/bin/pocketbase
+COPY pb_migrations /pb_migrations
+
+RUN chmod 0555 /usr/local/bin/pocketbase
+
+EXPOSE 8090
+
+ENTRYPOINT ["/usr/local/bin/pocketbase"]
+CMD ["serve", "--http=0.0.0.0:8090", "--dir=/pb_data", "--migrationsDir=/pb_migrations"]
