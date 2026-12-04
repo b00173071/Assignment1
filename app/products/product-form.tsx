@@ -98,11 +98,10 @@ export default function ProductForm({ productId }: ProductFormProps) {
         <div className="formField">
           <label htmlFor="description">Description</label>
           <textarea id="description" maxLength={2000} onChange={(event) => setDescription(event.target.value)} required value={description} />
-          <span className="fieldHint">{description.length}/2,000 characters</span>
         </div>
         <div className="formActions">
           <button className="button" disabled={saving} type="submit">
-            {saving ? "Saving…" : productId ? "Save changes" : "Add laptop"}
+            {saving ? "Saving…" : productId ? "Save" : "Add"}
           </button>
           <Link className="button buttonSecondary" href={productId ? `/products/${encodeURIComponent(productId)}` : "/products"}>Cancel</Link>
         </div>

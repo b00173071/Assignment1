@@ -19,4 +19,5 @@ The Playwright suite checks the user-facing pages in a browser. UI tests stub th
 
 ## Running and reporting
 
-Run `npm run test:e2e`. Playwright prints each test result and writes its HTML report to `playwright-report/`. By default, tests do not create persistent products: UI responses use isolated route mocks. To include integration tests, start PocketBase and Redis, configure `.env.local`, then run `RUN_LIVE_SERVICE_TESTS=1 npm run test:e2e`.
+Run `npm run test:e2e`. Playwright prints each test result and writes its HTML report to `playwright-report/`, open them with `npx playwright show-report`
+To include integration tests, start PocketBase and Redis, configure `.env.local`, then run `RUN_LIVE_SERVICE_TESTS=1 npm run test:e2e`

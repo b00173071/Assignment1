@@ -45,7 +45,7 @@ export default function ProductList() {
           aria-label="Search products"
           className="searchInput"
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search brand, model, or description"
+          placeholder="Search products"
           type="search"
           value={query}
         />
@@ -54,7 +54,7 @@ export default function ProductList() {
       {loading ? <div className="loadingState">Loading products…</div> : null}
       {error ? <div className="errorState" role="alert">{error}</div> : null}
       {!loading && !error && filteredProducts.length === 0 ? (
-        <div className="emptyState">{query ? "No laptops match that search." : "No products yet. Add your first laptop to get started."}</div>
+        <div className="emptyState">{query ? "No matching products." : "No products."}</div>
       ) : null}
       {!loading && !error && filteredProducts.length > 0 ? (
         <div className="productGrid">

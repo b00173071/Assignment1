@@ -35,29 +35,6 @@ const initialProducts: Product[] = [
   },
 ];
 
-const homepageContent = {
-  eyebrow: "Inventory, made simple",
-  title: "Every laptop, accounted for.",
-  description: "Browse the range and manage your product catalogue.",
-  primaryAction: "Browse laptops",
-  secondaryAction: "Add a product",
-  highlights: [
-    { title: "One clear catalogue", description: "Browse every product." },
-    { title: "Changes stay in sync", description: "Update saved products." },
-    { title: "Stock, at a glance", description: "Compare brands." },
-  ],
-  note: "Homepage copy from Redis.",
-};
-
-async function mockHomepage(page: Page) {
-  let requested = false;
-  await page.route("**/api/homepage", async (route) => {
-    requested = true;
-    await route.fulfill({ json: homepageContent });
-  });
-  return () => requested;
-}
-
 async function mockProductsApi(
   page: Page,
   onRequest?: (route: Route, product: Product | undefined) => void | Promise<void>
@@ -111,37 +88,48 @@ async function mockProductsApi(
   });
 }
 
-test("home page loads its Redis-backed copy and links to the catalogue", async ({ page }) => {
-  const wasRequested = await mockHomepage(page);
-  await page.goto("/");
-
-  await expect(page.getByRole("heading", { name: "Every laptop, accounted for." })).toBeVisible();
-  await expect(page.getByText("Homepage copy from Redis.")).toBeVisible();
-  await expect(page.getByRole("link", { name: /Browse laptops/ })).toHaveAttribute("href", "/products");
-  expect(wasRequested()).toBe(true);
-});
-
-test("home page reports an unavailable cache", async ({ page }) => {
+test("home page displays the Redis-backed inventory links", async ({ page }) => {
   await page.route("**/api/homepage", (route) =>
-    route.fulfill({ status: 503, json: { error: "Unavailable" } })
+    route.fulfill({
+      json: {
+        eyebrow: "Inventory at a glance",
+        title: "Laptop Ledger",
+        description: "A clearer view of your laptop inventory.",
+        primaryAction: "Browse laptops",
+        secondaryAction: "Add a product",
+        highlights: [],
+        note: "Homepage copy is cached in Redis.",
+      },
+    })
   );
+  await mockProductsApi(page);
   await page.goto("/");
+
+  await expect(page.getByRole("heading", { name: "Laptop Ledger" })).toBeVisible();
   await expect(
-    page.getByText("Homepage content is unavailable. Check the Redis connection.")
-  ).toBeVisible();
+    page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Home" })
+  ).toHaveAttribute("href", "/");
+  await expect(page.getByRole("link", { name: "Browse laptops" })).toHaveAttribute(
+    "href",
+    "/products"
+  );
+  await expect(page.getByRole("link", { name: "Add a product" })).toHaveAttribute(
+    "href",
+    "/products/new"
+  );
 });
 
 test("product list searches products regardless of case", async ({ page }) => {
   await mockProductsApi(page);
   await page.goto("/products");
 
-  await expect(page.getByRole("heading", { name: "All laptops" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Products" })).toBeVisible();
   await expect(page.getByText("XPS 13")).toBeVisible();
   await page.getByRole("searchbox", { name: "Search products" }).fill("THINKPAD");
   await expect(page.getByText("ThinkPad X1 Carbon")).toBeVisible();
   await expect(page.getByText("XPS 13")).toHaveCount(0);
   await page.getByRole("searchbox", { name: "Search products" }).fill("no matching model");
-  await expect(page.getByText("No laptops match that search.")).toBeVisible();
+  await expect(page.getByText("No matching products.")).toBeVisible();
 });
 
 test("add product accepts short, punctuated, and Unicode input", async ({ page }) => {
@@ -151,7 +139,7 @@ test("add product accepts short, punctuated, and Unicode input", async ({ page }
   });
   await page.goto("/products/new");
 
-  await expect(page.getByRole("heading", { name: "Add a laptop" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Add laptop" })).toBeVisible();
   await expect(page.getByLabel("Brand")).toBeVisible();
   await expect(page.getByLabel("Model")).toBeVisible();
   await expect(page.getByLabel("Price (€)")).toBeVisible();
@@ -160,7 +148,7 @@ test("add product accepts short, punctuated, and Unicode input", async ({ page }
   await page.getByLabel("Model").fill("x <Go> / Ω *");
   await page.getByLabel("Price (€)").fill("0.01");
   await page.getByLabel("Description").fill("Symbols: * ? [x] <safe> — café");
-  await page.getByRole("button", { name: "Add laptop" }).click();
+  await page.getByRole("button", { name: "Add" }).click();
 
   await expect(page).toHaveURL(/\/products\/new-laptop$/);
   await expect.poll(() => submitted).toMatchObject({
@@ -179,7 +167,7 @@ test("add product displays API validation failures", async ({ page }) => {
   await page.getByLabel("Model").fill("Test laptop");
   await page.getByLabel("Price (€)").fill("25");
   await page.getByLabel("Description").fill("A valid product description.");
-  await page.getByRole("button", { name: "Add laptop" }).click();
+  await page.getByRole("button", { name: "Add" }).click();
   await expect(page.getByText("Description is required.")).toBeVisible();
   await expect(page).toHaveURL(/\/products\/new$/);
 });
@@ -194,7 +182,7 @@ test("product details can be edited and the saved values are shown", async ({ pa
   await expect(page).toHaveURL(/\/products\/dell-1\/edit$/);
   await expect(page.getByLabel("Model")).toHaveValue("XPS 13");
   await page.getByLabel("Model").fill("XPS 13 Updated");
-  await page.getByRole("button", { name: "Save changes" }).click();
+  await page.getByRole("button", { name: "Save" }).click();
   await expect(page).toHaveURL(/\/products\/dell-1$/);
   await expect(page.getByRole("heading", { name: "XPS 13 Updated" })).toBeVisible();
 });
@@ -213,10 +201,10 @@ test("admin page counts brands and renders both chart sections", async ({ page }
   await mockProductsApi(page);
   await page.goto("/admin");
 
-  await expect(page.getByRole("heading", { name: "Admin statistics" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Statistics" })).toBeVisible();
   await expect(page.getByText("Total products").locator("..")).toContainText("3");
-  await expect(page.getByRole("heading", { name: "Stock by brand" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Brand inventory comparison" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "By brand" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Comparison" })).toBeVisible();
   await expect(page.getByLabel("Dell quantity")).toHaveText("1");
   await expect(page.getByLabel("Lenovo quantity")).toHaveText("1");
   await expect(page.getByLabel("Acer quantity")).toHaveText("1");

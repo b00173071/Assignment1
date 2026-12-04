@@ -6,12 +6,12 @@ import type { Product } from "@/lib/products";
 
 const BrandBarChart = dynamic(() => import("./brand-bar-chart"), {
   ssr: false,
-  loading: () => <div className="chartLoading">Loading bar chart…</div>,
+  loading: () => <div className="chartLoading">Loading…</div>,
 });
 
 const BrandLineChart = dynamic(() => import("./brand-line-chart"), {
   ssr: false,
-  loading: () => <div className="chartLoading">Loading line chart…</div>,
+  loading: () => <div className="chartLoading">Loading…</div>,
 });
 
 const BRANDS = ["Dell", "Lenovo", "Acer"] as const;
@@ -45,9 +45,7 @@ export default function AdminPage() {
     <section className="page">
       <div className="pageHeading">
         <div>
-          <p className="eyebrow">Inventory overview</p>
-          <h1>Admin statistics</h1>
-          <p className="pageDescription">Compare the number of products available by laptop brand.</p>
+          <h1>Statistics</h1>
         </div>
       </div>
       {error ? <div className="errorState" role="alert">{error}</div> : null}
@@ -69,13 +67,11 @@ export default function AdminPage() {
           </div>
           <div className="chartGrid">
             <section aria-label="Bar chart showing quantity of each brand" className="chartCard">
-              <h2>Stock by brand</h2>
-              <p>Bar chart · Recharts</p>
+              <h2>By brand</h2>
               <BrandBarChart data={quantities} />
             </section>
             <section aria-label="Line chart showing quantity of each brand" className="chartCard">
-              <h2>Brand inventory comparison</h2>
-              <p>Line chart · Chart.js</p>
+              <h2>Comparison</h2>
               <BrandLineChart data={quantities} />
             </section>
           </div>

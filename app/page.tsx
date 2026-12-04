@@ -9,8 +9,6 @@ interface HomepageContent {
   description: string;
   primaryAction: string;
   secondaryAction: string;
-  highlights: Array<{ title: string; description: string }>;
-  note: string;
 }
 
 export default function HomePage() {
@@ -19,6 +17,7 @@ export default function HomePage() {
 
   useEffect(() => {
     let active = true;
+
     fetch("/api/homepage", { cache: "no-store" })
       .then(async (response) => {
         if (!response.ok) throw new Error("Homepage content is unavailable.");
@@ -28,7 +27,9 @@ export default function HomePage() {
         if (active) setContent(data);
       })
       .catch(() => {
-        if (active) setError("Homepage content is unavailable. Check the Redis connection.");
+        if (active) {
+          setError("Homepage content is unavailable. Check the Redis connection.");
+        }
       });
 
     return () => {
@@ -36,8 +37,17 @@ export default function HomePage() {
     };
   }, []);
 
-  if (error) return <section className="page"><div className="errorState" role="alert">{error}</div></section>;
-  if (!content) return <section aria-busy="true" className="page"><div className="loadingState" /></section>;
+  if (error) {
+    return (
+      <section className="page">
+        <div className="errorState" role="alert">{error}</div>
+      </section>
+    );
+  }
+
+  if (!content) {
+    return <section className="page"><p>Loading...</p></section>;
+  }
 
   return (
     <section className="page">
@@ -47,26 +57,15 @@ export default function HomePage() {
           <h1>{content.title}</h1>
           <p className="heroDescription">{content.description}</p>
           <div className="heroActions">
-            <Link className="button" href="/products">{content.primaryAction}<span aria-hidden="true">↗</span></Link>
-            <Link className="button buttonSecondary" href="/products/new">{content.secondaryAction}</Link>
-          </div>
-        </div>
-        <div aria-hidden="true" className="heroArt">
-          <div className="laptopIllustration">
-            <div className="laptopScreen"><span>L</span></div>
-            <div className="laptopBase" />
+            <Link className="button" href="/products">
+              {content.primaryAction}
+            </Link>
+            <Link className="button buttonSecondary" href="/products/new">
+              {content.secondaryAction}
+            </Link>
           </div>
         </div>
       </div>
-      <div className="featureGrid">
-        {content.highlights.map((highlight) => (
-          <article className="featureCard" key={highlight.title}>
-            <h2>{highlight.title}</h2>
-            <p>{highlight.description}</p>
-          </article>
-        ))}
-      </div>
-      <p className="mutedText" style={{ marginTop: 18 }}>{content.note}</p>
     </section>
   );
 }

@@ -1,6 +1,6 @@
 import ProductDetails from "../product-details";
 
-export const metadata = { title: "Laptop details | Laptop Ledger" };
+export const metadata = { title: "Product details" };
 
 export default async function SingleProductPage({
   params,
